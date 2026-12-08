@@ -7,8 +7,8 @@ This repository ships a **clean-architecture shared core** on `main`. Specialist
 | Branch | Focus |
 | --- | --- |
 | `main` | Shared principles, domain model, preprocessing, Bayesian Blocks, Lomb–Scargle + FAP, DCF, offline demo |
-| `feature/kapanadze-blazars` | Blazar photometry (Mrk 421, Abastumani R tables, flare catalogs) |
-| `feature/zaqarashvili-solar` | Solar / coronal uneven series, QPO search, cross-correlation |
+| `feature/blazar` | Blazar photometry (Mrk 421, Abastumani R tables, flare catalogs) |
+| `feature/solar` | Solar / coronal uneven series, QPO search, cross-correlation |
 
 ## Scientific context
 
