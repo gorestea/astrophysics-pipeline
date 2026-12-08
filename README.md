@@ -7,8 +7,8 @@ This repository ships a **clean-architecture shared core** on `main`. Specialist
 | Branch | Focus |
 | --- | --- |
 | `main` | Shared principles, domain model, preprocessing, Bayesian Blocks, Lomb–Scargle + FAP, DCF, offline demo |
-| `feature/kapanadze-blazars` | Blazar photometry (Mrk 421, Abastumani R tables, flare catalogs) |
-| `feature/zaqarashvili-solar` | Solar / coronal uneven series, QPO search, cross-correlation |
+| `feature/blazar` | Blazar photometry (Mrk 421, Abastumani R tables, flare catalogs) |
+| `feature/solar` | Solar / coronal uneven series, QPO search, cross-correlation |
 
 ## Scientific context
 
@@ -51,9 +51,9 @@ pip install -e ".[remote,dev]"
 
 Requires **Python 3.11+** (3.12 recommended if your environment is newer than supported scientific wheels).
 
-## Branch: `feature/kapanadze-blazars`
+## Branch: `feature/blazar`
 
-This checkout specializes the shared core for **Bidzina Kapanadze**:
+This checkout specializes the shared core for **blazar optical monitoring**:
 
 - Kanobili-like synthetic Mrk 421 R-band light curves (night windows, weather, moon)
 - Abastumani table parser: `MJD, Magnitude_R, Mag_Err[, Seeing, Airmass]`
@@ -89,8 +89,8 @@ pytest
 ## Branch workflow for presentations
 
 1. Show `main` — shared principles and math core
-2. Check out `feature/kapanadze-blazars` for Bidzina Kapanadze (blazars / flares)
-3. Check out `feature/zaqarashvili-solar` for Teimuraz Zaqarashvili (solar QPO / DCF)
+2. Check out `feature/blazar` for blazar photometry / flares
+3. Check out `feature/solar` for solar QPO / DCF workflows
 
 ## License
 

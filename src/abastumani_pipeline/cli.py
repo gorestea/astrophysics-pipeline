@@ -21,7 +21,7 @@ app = typer.Typer(
     name="abastumani-pipeline",
     help=(
         "Abastumani blazar time-series pipeline "
-        "(Kapanadze branch: Mrk 421, R-band photometry, flare detection)."
+        "(blazar branch: Mrk 421, R-band photometry, flare detection)."
     ),
     add_completion=False,
     no_args_is_help=True,
