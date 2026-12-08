@@ -1,14 +1,26 @@
-# Abastumani Time-Series Pipeline
+﻿# Abastumani Time-Series Pipeline
 
-Production-oriented Python pipeline for **uneven astrophysical time series**, designed around the shared analytical practice of researchers at the **Abastumani Astrophysical Observatory** (Mount Kanobili, 70-cm meniscus telescope, Johnson–Cousins R).
+Production-oriented Python pipeline for **uneven astrophysical time series**, designed around research practice at the **Abastumani Astrophysical Observatory** (Mount Kanobili, 70-cm meniscus telescope, Johnson-Cousins R).
 
-This repository ships a **clean-architecture shared core** on `main`. Specialist extensions live on dedicated branches:
+Public repository: https://github.com/gorestea/abastumani-ts-pipeline
 
-| Branch | Focus |
-| --- | --- |
-| `main` | Shared principles, domain model, preprocessing, Bayesian Blocks, Lomb–Scargle + FAP, DCF, offline demo |
-| `feature/blazar` | Blazar photometry (Mrk 421, Abastumani R tables, flare catalogs) |
-| `feature/solar` | Solar / coronal uneven series, QPO search, cross-correlation |
+## Branches
+
+| Branch | Focus | Guide |
+| --- | --- | --- |
+| `main` | Shared principles and math core | this file |
+| `feature/blazar` | Blazar photometry, flares, Abastumani R tables | [`docs/BLAZAR.md`](docs/BLAZAR.md) |
+| `feature/solar` | Solar/coronal series, QPO, DCF lags | [`docs/SOLAR.md`](docs/SOLAR.md) |
+
+## Demo previews
+
+### Blazar demo (`feature/blazar`)
+
+![Blazar demo](docs/assets/blazar_demo/demo_mrk421_three_panel.png)
+
+### Solar demo (`feature/solar`)
+
+![Solar demo](docs/assets/solar_demo/demo_solar_three_panel.png)
 
 ## Scientific context
 
@@ -16,54 +28,56 @@ Both blazar optical monitoring and solar plasma wave studies rely on:
 
 1. Robust cleaning of unevenly sampled measurements
 2. Segmentation of elevated activity intervals
-3. Periodicity search with **Lomb–Scargle** periodograms (False Alarm Probability)
+3. Periodicity search with **Lomb-Scargle** periodograms (False Alarm Probability)
 4. Lag estimation via a **Discrete Cross-Correlation Function (DCF)**
-
-The shared core implements these steps behind stable ports so domain-specific loaders can be swapped without rewriting mathematics.
 
 ## Architecture
 
 ```
 CLI (Typer)
   → Application services (pipeline / preprocessing)
-    → Domain models (TimeSeries, ActivityEvent, PeriodogramResult, …)
+    → Domain models (TimeSeries, ActivityEvent, PeriodogramResult, ...)
     ← Adapters (synthetic / local tables / matplotlib / exporters)
-    ← Analysis engines (Bayesian Blocks, Lomb–Scargle, DCF)
+    ← Analysis engines (Bayesian Blocks, Lomb-Scargle, DCF)
 ```
 
-Design goals:
+## Install and run (Windows)
 
-- Strict typing and immutable value objects
-- SOLID boundaries via protocols (ports)
-- Offline-first demos with deterministic seeds
-- English-only repository documentation
-
-## Install
-
-```bash
+```powershell
+cd C:\Users\ShumVV\Desktop\abas
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
+.\.venv\Scripts\activate
 pip install -e ".[dev]"
-# Optional remote astronomy clients (specialist branches)
-pip install -e ".[remote,dev]"
 ```
 
-Requires **Python 3.11+** (3.12 recommended if your environment is newer than supported scientific wheels).
+### Shared core
 
-## Quick start
-
-```bash
-abastumani-pipeline demo --output-dir outputs
-abastumani-pipeline analyze path/to/table.csv --output-dir outputs
-abastumani-pipeline fetch --target generic --output-dir outputs
+```powershell
+git checkout main
+abastumani-pipeline demo --output-dir outputs\demo_main
 ```
 
-`demo` never requires network access. On `main`, `fetch` intentionally falls back to synthetic data; remote open-data adapters are provided on the specialist branches.
+### Blazar workflow
+
+```powershell
+git checkout feature/blazar
+pip install -e ".[dev]"
+abastumani-pipeline demo --output-dir outputs\demo_blazar
+abastumani-pipeline analyze data\mrk421_ztf_r_2020_2022.csv --secondary data\mrk421_ztf_g_2020_2022.csv --output-dir outputs\blazar_rg
+```
+
+### Solar workflow
+
+```powershell
+git checkout feature/solar
+pip install -e ".[dev]"
+abastumani-pipeline demo --output-dir outputs\demo_solar
+abastumani-pipeline analyze data\solar\aia171_real_2min.csv --secondary data\solar\aia193_real_2min.csv --output-dir outputs\solar_real
+```
+
+Open the generated `*.png` files under `outputs\...`.
 
 ## Outputs
-
-A successful run writes under `outputs/`:
 
 - `*_three_panel.png` / `.pdf` — light curve + periodogram + DCF
 - `cleaned_series.csv` / `.parquet`
@@ -78,4 +92,4 @@ pytest
 
 ## License
 
-MIT
+MIT (permissive open-source default so collaborators can use/fork freely; can be changed if the Observatory prefers another license).
