@@ -1,0 +1,5 @@
+Source: JSOC via drms
+Series: aia.lev1_euv_12s
+Window: 2025-11-01T00:00:00Z/2d@1m
+Channels: 171 and 193 Angstrom
+Quantity: DATAMEAN (full-disk mean)
