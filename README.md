@@ -53,7 +53,13 @@ Requires **Python 3.11+** (3.12 recommended if your environment is newer than su
 
 ## Branch: `feature/blazar`
 
-This checkout specializes the shared core for **blazar optical monitoring**:
+This checkout specializes the shared core for **blazar optical monitoring**.
+
+Full walkthrough with calculation steps: [`docs/BLAZAR.md`](docs/BLAZAR.md)
+
+### Demo figure
+
+![Blazar offline demo](docs/assets/blazar_demo/demo_mrk421_three_panel.png)
 
 - Kanobili-like synthetic Mrk 421 R-band light curves (night windows, weather, moon)
 - Abastumani table parser: `MJD, Magnitude_R, Mag_Err[, Seeing, Airmass]`
@@ -64,6 +70,10 @@ This checkout specializes the shared core for **blazar optical monitoring**:
 ## Quick start
 
 ```bash
+git checkout feature/blazar
+python -m venv .venv && .venv\Scripts\activate   # Windows
+pip install -e ".[dev]"
+
 abastumani-pipeline demo --output-dir outputs
 abastumani-pipeline analyze path/to/abastumani_table.csv --output-dir outputs
 abastumani-pipeline fetch --target "Mrk 421" --output-dir outputs
