@@ -55,11 +55,19 @@ class AbastumaniPhotometryLoader:
         if err is not None:
             mask &= np.isfinite(err)
 
+        mjd = data["mjd"][mask]
+        mag = data["mag_r"][mask]
+        err_masked = None if err is None else err[mask]
+
+        # Survey exports often repeat the same MJD; average those epochs.
+        mjd, mag, err_masked, n_dup_groups = self._average_duplicate_epochs(mjd, mag, err_masked)
+
         meta: dict[str, object] = {
             "source_path": str(path.resolve()),
             "format": "abastumani_photometry",
             "filter": "R",
             "telescope": "Abastumani 70-cm Meniscus",
+            "duplicate_epochs_averaged": n_dup_groups,
         }
         if "seeing" in data:
             meta["seeing_median"] = float(np.nanmedian(data["seeing"][mask]))
@@ -67,12 +75,48 @@ class AbastumaniPhotometryLoader:
             meta["airmass_median"] = float(np.nanmedian(data["airmass"][mask]))
 
         return TimeSeries(
-            time_mjd=data["mjd"][mask],
-            values=data["mag_r"][mask],
-            uncertainties=None if err is None else err[mask],
+            time_mjd=mjd,
+            values=mag,
+            uncertainties=err_masked,
             label=self.target_name or path.stem,
             unit="mag",
             meta=meta,
+        )
+
+    @staticmethod
+    def _average_duplicate_epochs(
+        mjd: np.ndarray,
+        mag: np.ndarray,
+        err: np.ndarray | None,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray | None, int]:
+        order = np.argsort(mjd)
+        mjd_s = mjd[order]
+        mag_s = mag[order]
+        err_s = None if err is None else err[order]
+
+        uniq_mjd: list[float] = []
+        uniq_mag: list[float] = []
+        uniq_err: list[float] = []
+        n_groups = 0
+        i = 0
+        while i < mjd_s.size:
+            j = i + 1
+            while j < mjd_s.size and mjd_s[j] == mjd_s[i]:
+                j += 1
+            if j - i > 1:
+                n_groups += 1
+            uniq_mjd.append(float(mjd_s[i]))
+            uniq_mag.append(float(np.mean(mag_s[i:j])))
+            if err_s is not None:
+                # Root-mean-square of uncertainties for the averaged epoch.
+                uniq_err.append(float(np.sqrt(np.mean(np.square(err_s[i:j])))))
+            i = j
+
+        return (
+            np.asarray(uniq_mjd, dtype=float),
+            np.asarray(uniq_mag, dtype=float),
+            None if err is None else np.asarray(uniq_err, dtype=float),
+            n_groups,
         )
 
     @staticmethod
