@@ -2,7 +2,7 @@
 
 Production-oriented Python pipeline for **uneven astrophysical time series**, designed around research practice at the **Abastumani Astrophysical Observatory** (Mount Kanobili, 70-cm meniscus telescope, Johnson-Cousins R).
 
-Public repository: https://github.com/gorestea/abastumani-ts-pipeline
+Public repository: https://github.com/gorestea/astrophysics-pipeline
 
 ## Branches
 

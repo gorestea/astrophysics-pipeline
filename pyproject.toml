@@ -57,8 +57,8 @@ dev = [
 abastumani-pipeline = "abastumani_pipeline.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/example/abastumani-ts-pipeline"
-Documentation = "https://github.com/example/abastumani-ts-pipeline#readme"
+Homepage = "https://github.com/gorestea/astrophysics-pipeline"
+Documentation = "https://github.com/gorestea/astrophysics-pipeline#readme"
 
 [tool.setuptools.packages.find]
 where = ["src"]
