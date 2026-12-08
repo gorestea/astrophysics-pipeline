@@ -76,12 +76,6 @@ A successful run writes under `outputs/`:
 pytest
 ```
 
-## Branch workflow for presentations
-
-1. Show `main` — shared principles and math core
-2. Check out `feature/kapanadze-blazars` for Bidzina Kapanadze (blazars / flares)
-3. Check out `feature/zaqarashvili-solar` for Teimuraz Zaqarashvili (solar QPO / DCF)
-
 ## License
 
 MIT
