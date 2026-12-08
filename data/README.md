@@ -1,4 +1,4 @@
-# Data notes (Kapanadze / Mrk 421)
+# Data notes (blazar / Mrk 421)
 
 ## Why ZTF (not a live Abastumani dump)
 
@@ -29,9 +29,9 @@ python scripts/prepare_ztf_mrk421.py
 Analyze:
 
 ```bash
-abastumani-pipeline analyze data/mrk421_ztf_r_abastumani_format.csv --output-dir outputs/kapanadze_real_full
+abastumani-pipeline analyze data/mrk421_ztf_r_abastumani_format.csv --output-dir outputs/blazar_real_full
 ```
 
 ## True Abastumani tables
 
-If Prof. Kapanadze provides a local table with `MJD, Magnitude_R, Mag_Err[, Seeing, Airmass]`, run the same `analyze` command on that file. No code change is required.
+If an Abastumani photometric table is provided with `MJD, Magnitude_R, Mag_Err[, Seeing, Airmass]`, run the same `analyze` command on that file. No code change is required.

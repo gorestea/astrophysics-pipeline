@@ -21,7 +21,7 @@ app = typer.Typer(
     name="abastumani-pipeline",
     help=(
         "Abastumani solar time-series pipeline "
-        "(Zaqarashvili branch: QPO search, Lomb-Scargle, DCF)."
+        "(solar branch: QPO search, Lomb-Scargle, DCF)."
     ),
     add_completion=False,
     no_args_is_help=True,
