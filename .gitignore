@@ -8,6 +8,11 @@ openspec/
 *.ru.md
 README.ru.md
 
+# Personal presentation notes (local only, never commit)
+notes/
+*_talk_script*.md
+PRESENTATION_*.md
+
 # Python
 .venv/
 venv/
