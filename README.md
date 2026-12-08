@@ -44,7 +44,7 @@ CLI (Typer)
 ## Install and run (Windows)
 
 ```powershell
-cd C:\Users\ShumVV\Desktop\abas
+cd abas
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -e ".[dev]"
