@@ -34,6 +34,9 @@ class AnalysisConfig(BaseSettings):
     min_block_points: int = Field(default=3, ge=2)
     lomb_fap_level: float = Field(default=0.01, gt=0.0, lt=1.0)
     lomb_samples_per_peak: int = Field(default=10, ge=2)
+    # Optional period window in days; None keeps Astropy autopower defaults.
+    lomb_min_period_days: float | None = Field(default=None, gt=0.0)
+    lomb_max_period_days: float | None = Field(default=None, gt=0.0)
     dcf_min_lag_days: float = -30.0
     dcf_max_lag_days: float = 30.0
     dcf_lag_step_days: float = Field(default=1.0, gt=0.0)

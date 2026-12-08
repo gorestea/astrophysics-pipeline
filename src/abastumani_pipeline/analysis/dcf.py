@@ -33,6 +33,7 @@ class DiscreteCrossCorrelator:
 
         tx = primary.time_mjd
         ty = secondary.time_mjd
+        scale = sx * sy
 
         lags = np.arange(
             self.config.dcf_min_lag_days,
@@ -43,16 +44,23 @@ class DiscreteCrossCorrelator:
         half_bin = 0.5 * self.config.dcf_bin_width_days
         corr = np.full(lags.shape, np.nan, dtype=float)
 
-        # Pairwise UDCF contributions binned by lag.
+        # Chunked vectorized UDCF to remain tractable for dense solar cadences.
+        chunk = 256
         for i, lag in enumerate(lags):
-            udcf_vals: list[float] = []
-            for ix, txi in enumerate(tx):
-                dt = ty - txi
-                members = np.where(np.abs(dt - lag) <= half_bin)[0]
-                for jy in members:
-                    udcf_vals.append((x[ix] * y[jy]) / (sx * sy))
-            if udcf_vals:
-                corr[i] = float(np.mean(udcf_vals))
+            weighted_sum = 0.0
+            count = 0
+            for start in range(0, tx.size, chunk):
+                stop = min(start + chunk, tx.size)
+                dt = ty[None, :] - tx[start:stop, None]
+                mask = np.abs(dt - lag) <= half_bin
+                if not np.any(mask):
+                    continue
+                products = (x[start:stop, None] * y[None, :]) / scale
+                selected = products[mask]
+                weighted_sum += float(np.sum(selected))
+                count += int(selected.size)
+            if count:
+                corr[i] = weighted_sum / count
 
         finite = np.isfinite(corr)
         if not np.any(finite):

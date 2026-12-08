@@ -51,15 +51,26 @@ pip install -e ".[remote,dev]"
 
 Requires **Python 3.11+** (3.12 recommended if your environment is newer than supported scientific wheels).
 
+## Branch: `feature/zaqarashvili-solar`
+
+This checkout specializes the shared core for **Teimuraz Zaqarashvili**:
+
+- Dual-channel synthetic corona-like series with gaps and minute-scale QPOs
+- Local solar intensity/velocity table loader (no magnitude→flux assumption)
+- Lomb–Scargle + FAP tuned for short periods
+- Discrete Cross-Correlation Function (DCF) for propagation lags between channels/heights
+- Bayesian Blocks used as activity-interval segmentation
+- SDO/AIA fetch hook with automatic synthetic fallback
+
 ## Quick start
 
 ```bash
 abastumani-pipeline demo --output-dir outputs
-abastumani-pipeline analyze path/to/table.csv --output-dir outputs
-abastumani-pipeline fetch --target generic --output-dir outputs
+abastumani-pipeline analyze path/to/solar_channel.csv --secondary path/to/channel_b.csv
+abastumani-pipeline fetch --target "SDO/AIA" --output-dir outputs
 ```
 
-`demo` never requires network access. On `main`, `fetch` intentionally falls back to synthetic data; remote open-data adapters are provided on the specialist branches.
+`demo` never requires network access. Periods and DCF lags are reported in minutes for solar presentation convenience.
 
 ## Outputs
 

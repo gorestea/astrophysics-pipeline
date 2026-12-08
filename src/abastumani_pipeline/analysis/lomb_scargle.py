@@ -27,9 +27,17 @@ class LombScargleAnalyzer:
 
         dy = series.uncertainties
         ls = LombScargle(series.time_mjd, series.values, dy=dy, normalization="standard")
+
+        min_freq = None
+        max_freq = None
+        if self.config.lomb_max_period_days is not None:
+            min_freq = 1.0 / float(self.config.lomb_max_period_days)
+        if self.config.lomb_min_period_days is not None:
+            max_freq = 1.0 / float(self.config.lomb_min_period_days)
+
         frequency, power = ls.autopower(
-            minimum_frequency=None,
-            maximum_frequency=None,
+            minimum_frequency=min_freq,
+            maximum_frequency=max_freq,
             samples_per_peak=self.config.lomb_samples_per_peak,
         )
         peak_idx = int(np.argmax(power))
