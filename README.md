@@ -53,18 +53,27 @@ Requires **Python 3.11+** (3.12 recommended if your environment is newer than su
 
 ## Branch: `feature/solar`
 
-This checkout specializes the shared core for **solar / coronal time-series analysis**:
+This checkout specializes the shared core for **solar / coronal time-series analysis**.
 
-- Dual-channel synthetic corona-like series with gaps and minute-scale QPOs
+Full walkthrough with calculation steps: [`docs/SOLAR.md`](docs/SOLAR.md)
+
+### Demo figure
+
+![Solar offline demo](docs/assets/solar_demo/demo_solar_three_panel.png)
+
+- Dual-channel corona-like series with gaps and minute-scale QPOs
 - Local solar intensity/velocity table loader (no magnitude→flux assumption)
 - Lomb–Scargle + FAP tuned for short periods
-- Discrete Cross-Correlation Function (DCF) for propagation lags between channels/heights
-- Bayesian Blocks used as activity-interval segmentation
-- SDO/AIA fetch hook with automatic synthetic fallback
+- DCF lags between channels/heights
+- SDO/AIA open-data path with synthetic fallback
 
 ## Quick start
 
 ```bash
+git checkout feature/solar
+python -m venv .venv && .venv\Scripts\activate   # Windows
+pip install -e ".[dev]"
+
 abastumani-pipeline demo --output-dir outputs
 abastumani-pipeline analyze path/to/solar_channel.csv --secondary path/to/channel_b.csv
 abastumani-pipeline fetch --target "SDO/AIA" --output-dir outputs
