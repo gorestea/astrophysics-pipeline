@@ -9,16 +9,20 @@ from typing import Optional
 import typer
 from rich.console import Console
 
+from abastumani_pipeline.adapters.abastumani_table import AbastumaniPhotometryLoader
+from abastumani_pipeline.adapters.blazar_synthetic import KanobiliBlazarSyntheticLoader
 from abastumani_pipeline.adapters.config import AnalysisConfig, PipelineSettings
 from abastumani_pipeline.adapters.export import TabularCatalogExporter
-from abastumani_pipeline.adapters.local_table import LocalTableLoader
 from abastumani_pipeline.adapters.plotting import MatplotlibFigureRenderer
-from abastumani_pipeline.adapters.synthetic import SyntheticSeriesLoader, default_demo_loader
+from abastumani_pipeline.adapters.remote_blazar import Mrk421RemoteLoader
 from abastumani_pipeline.services.pipeline import AnalysisPipeline
 
 app = typer.Typer(
     name="abastumani-pipeline",
-    help="Abastumani multi-mission astrophysical time-series pipeline.",
+    help=(
+        "Abastumani blazar time-series pipeline "
+        "(Kapanadze branch: Mrk 421, R-band photometry, flare detection)."
+    ),
     add_completion=False,
     no_args_is_help=True,
 )
@@ -60,43 +64,49 @@ def _run_and_persist(
 @app.command()
 def demo(
     output_dir: Path = typer.Option(Path("outputs"), "--output-dir", "-o"),
-    seed: int = typer.Option(42, help="RNG seed for the synthetic generator"),
+    seed: int = typer.Option(421, help="RNG seed for the Kanobili synthetic generator"),
+    convert_mag_to_flux: bool = typer.Option(
+        True, help="Convert R magnitudes to mJy using Abastumani zero-point"
+    ),
     verbose: bool = typer.Option(False, "--verbose", "-v"),
 ) -> None:
-    """Run an offline end-to-end demo on a deterministic synthetic series."""
+    """Offline Mrk 421–like demo with Abastumani 70-cm night windows and flares."""
     _configure_logging(verbose)
-    analysis = AnalysisConfig(random_seed=seed, convert_mag_to_flux=False)
+    analysis = AnalysisConfig(random_seed=seed, convert_mag_to_flux=convert_mag_to_flux)
     settings = PipelineSettings(output_dir=str(output_dir), analysis=analysis)
-    loader = default_demo_loader(analysis)
-    primary, secondary = loader.load_pair()
+    primary, secondary = KanobiliBlazarSyntheticLoader(seed=seed).load_pair()
     _run_and_persist(
         settings=settings,
         primary=primary,
         secondary=secondary,
         output_dir=output_dir,
-        figure_name="demo_three_panel.png",
+        figure_name="demo_mrk421_three_panel.png",
     )
 
 
 @app.command()
 def analyze(
-    path: Path = typer.Argument(..., exists=True, readable=True, help="Local CSV/TXT table"),
+    path: Path = typer.Argument(
+        ..., exists=True, readable=True, help="Abastumani table (MJD, Mag_R, Err, ...)"
+    ),
     secondary: Optional[Path] = typer.Option(
-        None, "--secondary", "-s", help="Optional second series for DCF"
+        None, "--secondary", "-s", help="Optional second-band table for DCF"
     ),
     output_dir: Path = typer.Option(Path("outputs"), "--output-dir", "-o"),
     convert_mag_to_flux: bool = typer.Option(
-        False, help="Convert magnitudes to mJy using Abastumani R zero-point"
+        True, help="Convert magnitudes to mJy using Abastumani R zero-point"
     ),
     verbose: bool = typer.Option(False, "--verbose", "-v"),
 ) -> None:
-    """Analyze a user-provided local observation table."""
+    """Analyze an Abastumani-format photometric table."""
     _configure_logging(verbose)
     analysis = AnalysisConfig(convert_mag_to_flux=convert_mag_to_flux)
     settings = PipelineSettings(output_dir=str(output_dir), analysis=analysis)
 
-    primary = LocalTableLoader(path=path).load()
-    secondary_series = LocalTableLoader(path=secondary).load() if secondary else None
+    primary = AbastumaniPhotometryLoader(path=path).load()
+    secondary_series = (
+        AbastumaniPhotometryLoader(path=secondary).load() if secondary is not None else None
+    )
     _run_and_persist(
         settings=settings,
         primary=primary,
@@ -108,38 +118,47 @@ def analyze(
 
 @app.command()
 def fetch(
-    target: str = typer.Option("generic", help="Logical target name for shared-core fetch"),
+    target: str = typer.Option("Mrk 421", help="Blazar target name"),
+    source: str = typer.Option(
+        "auto", help="Remote backend: auto | ztf | tess | synthetic"
+    ),
     output_dir: Path = typer.Option(Path("outputs"), "--output-dir", "-o"),
     verbose: bool = typer.Option(False, "--verbose", "-v"),
 ) -> None:
-    """Attempt remote fetch; on the shared core this falls back to synthetic data."""
+    """Fetch Mrk 421 from ZTF/TESS with Kanobili synthetic fallback."""
     _configure_logging(verbose)
-    console.print(
-        f"[yellow]Shared-core fetch for '{target}' has no remote adapter; "
-        "falling back to synthetic data.[/yellow]"
-    )
-    settings = PipelineSettings(output_dir=str(output_dir))
-    loader = SyntheticSeriesLoader(seed=settings.analysis.random_seed, label=f"fetch-{target}")
-    primary, secondary = loader.load_pair()
-    cache_dir = output_dir / "cache"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    cache_path = cache_dir / f"{target.replace(' ', '_')}_synthetic.csv"
+    if target.lower().replace(" ", "") not in {"mrk421", "mkn421"}:
+        console.print(
+            f"[yellow]Specialized remote adapters currently target Mrk 421; "
+            f"requested '{target}' will use the same fallback path.[/yellow]"
+        )
+    analysis = AnalysisConfig(convert_mag_to_flux=True)
+    settings = PipelineSettings(output_dir=str(output_dir), analysis=analysis)
+    result = Mrk421RemoteLoader(seed=analysis.random_seed, prefer=source).fetch()
+    if result.used_fallback and result.warning:
+        console.print(f"[yellow]{result.warning}[/yellow]")
+    else:
+        console.print(f"[green]Fetched from {result.source}[/green]")
+
     import pandas as pd
 
+    cache_dir = output_dir / "cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache_path = cache_dir / "Mrk_421_lightcurve.csv"
     pd.DataFrame(
         {
-            "mjd": primary.time_mjd,
-            "value": primary.values,
-            "uncertainty": primary.uncertainties,
+            "mjd": result.series.time_mjd,
+            "mag_r": result.series.values,
+            "err_r": result.series.uncertainties,
         }
     ).to_csv(cache_path, index=False)
-    console.print(f"[green]Cached fallback series:[/green] {cache_path}")
+    console.print(f"[green]Cached series:[/green] {cache_path}")
     _run_and_persist(
         settings=settings,
-        primary=primary,
-        secondary=secondary,
+        primary=result.series,
+        secondary=result.secondary,
         output_dir=output_dir,
-        figure_name=f"fetch_{target.replace(' ', '_')}.png",
+        figure_name="fetch_mrk421.png",
     )
 
 

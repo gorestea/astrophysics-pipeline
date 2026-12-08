@@ -51,15 +51,25 @@ pip install -e ".[remote,dev]"
 
 Requires **Python 3.11+** (3.12 recommended if your environment is newer than supported scientific wheels).
 
+## Branch: `feature/kapanadze-blazars`
+
+This checkout specializes the shared core for **Bidzina Kapanadze**:
+
+- Kanobili-like synthetic Mrk 421 R-band light curves (night windows, weather, moon)
+- Abastumani table parser: `MJD, Magnitude_R, Mag_Err[, Seeing, Airmass]`
+- Optional ZTF / TESS fetch with automatic synthetic fallback
+- Magnitude → mJy conversion using the Abastumani R zero-point
+- Flare catalog export via Bayesian Blocks
+
 ## Quick start
 
 ```bash
 abastumani-pipeline demo --output-dir outputs
-abastumani-pipeline analyze path/to/table.csv --output-dir outputs
-abastumani-pipeline fetch --target generic --output-dir outputs
+abastumani-pipeline analyze path/to/abastumani_table.csv --output-dir outputs
+abastumani-pipeline fetch --target "Mrk 421" --output-dir outputs
 ```
 
-`demo` never requires network access. On `main`, `fetch` intentionally falls back to synthetic data; remote open-data adapters are provided on the specialist branches.
+`demo` never requires network access. `fetch` tries ZTF/TESS when optional remote extras are installed and falls back to Kanobili synthetic photometry otherwise.
 
 ## Outputs
 
